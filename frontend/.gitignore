@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Production build & Vite cache
+dist/
+dist-ssr/
+.vite/
+
+# Local environment overrides (keep .env-frontend template if tracked)
+.env
+.env.local
+.env.*.local
+
+# Logs & editor metadata
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.tsbuildinfo

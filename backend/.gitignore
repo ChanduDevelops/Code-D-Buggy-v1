@@ -1,0 +1,24 @@
+# Maven build output
+target/
+!.mvn/wrapper/maven-wrapper.jar
+.apt_generated
+.classpath
+.project
+.settings/
+
+# Compiled Java tracer classes
+tracers/*.class
+*.class
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Logs & temp files
+*.log
+.env
+.env.*

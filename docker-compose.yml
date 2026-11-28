@@ -1,0 +1,18 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "9080:9080"
+    cap_add:
+      - SYS_PTRACE
+    security_opt:
+      - seccomp:unconfined
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5176:5176"
+    environment:
+      - VITE_BACKEND_URL=http://backend:9080
+    depends_on:
+      - backend
