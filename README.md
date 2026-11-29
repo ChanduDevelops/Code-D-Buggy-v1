@@ -78,6 +78,7 @@ Code-D-Buggy uses actual language runtimes and debugging tools rather than simul
 | Compilers | javac, gcc, g++, rustc, go |
 | Runtime | CPython, Node.js, .NET 8 |
 | Containerization | Docker, Docker Compose |
+| Dev tooling | `concurrently` (runs backend + frontend with one command) |
 
 ---
 
@@ -200,7 +201,6 @@ The sandbox configuration controls execution step limits, memory limits, CPU lim
 
 ## 📁 Project Structure
 
-
 ```text
 Code-D-Buggy/
 ├── backend/
@@ -234,18 +234,30 @@ Code-D-Buggy/
 │   ├── Dockerfile
 │   ├── index.html
 │   └── package.json
-└── docker-compose.yml
+├── docker-compose.yml
+├── package.json             # Root scripts: runs backend + frontend together
+└── LICENSE
 ```
 
 ---
 
 ## 🛠️ Running Locally
 
-There are two ways to run Code-D-Buggy.
+There are three ways to run Code-D-Buggy:
+
+| Option | Best for | Needs Docker? |
+| --- | --- | --- |
+| [Option 1: Docker Compose](#option-1-docker-compose-recommended) | Full language support with zero setup | ✅ Yes |
+| [Option 2: One-Command Setup (npm)](#option-2-one-command-setup-npm-no-docker) | Running without Docker, single terminal | ❌ No |
+| [Option 3: Manual Setup](#option-3-manual-setup-two-terminals) | Full control, two separate terminals | ❌ No |
+
+> 💡 **Windows users:** use [WSL](https://learn.microsoft.com/windows/wsl/install) (Ubuntu recommended) for Options 2 and 3, since the tracers rely on Linux tools like GDB.
+
+---
 
 ### Option 1: Docker Compose (Recommended)
 
-Docker Compose is the recommended approach because it starts both frontend and backend containers with the configured language runtimes.
+Docker Compose is the recommended approach because it starts both frontend and backend containers with all language runtimes already configured.
 
 **Prerequisites**
 
@@ -276,11 +288,11 @@ The application is now ready to use.
 
 ---
 
-### Option 2: Manual Setup (Without Docker)
+### Option 2: One-Command Setup (npm, no Docker)
 
-#### Prerequisites
+Don't have Docker, or not familiar with it? No problem. The project root has a `package.json` that uses [`concurrently`](https://www.npmjs.com/package/concurrently) to start the **backend** and **frontend** together in a single terminal.
 
-**Required dependencies**
+**Prerequisites**
 
 - Java 25 (JDK)
 - Maven
@@ -289,15 +301,55 @@ The application is now ready to use.
 
 **Optional dependencies for full language support**
 
-- GCC
-- G++
-- GDB
+- GCC, G++, GDB (C / C++ / Rust tracing)
 - Rustc
-- Go
-- Delve (`dlv`)
+- Go and Delve (`dlv`)
 - .NET 8 SDK (`dotnet`)
 
 Without the optional dependencies, the corresponding language tracers may not be available.
+
+1\. Clone the repository
+
+```bash
+git clone https://github.com/ChanduDevelops/Code-D-Buggy-v1.git
+cd Code-D-Buggy-v1
+```
+
+2\. Install dependencies (run from the project root)
+
+```bash
+npm install
+npm install --prefix frontend
+```
+
+The first command installs `concurrently` at the root; the second installs the frontend's dependencies.
+
+3\. Start everything
+
+```bash
+npm run dev
+```
+
+This runs both services side by side, with color-coded logs:
+
+| Label | Color | Command | URL |
+| --- | --- | --- | --- |
+| `API` | 🔵 blue | `cd backend && mvn spring-boot:run` | [http://localhost:9080](http://localhost:9080) |
+| `WEB` | 🟢 green | `cd frontend && npm run dev` | [http://localhost:5176](http://localhost:5176) |
+
+4\. Open the application
+
+Visit [http://localhost:5176](http://localhost:5176), select a language, write or paste your code, and click **Visualize**.
+
+Press `Ctrl + C` once to stop both the backend and the frontend.
+
+> ⏳ The first run may take a few minutes while Maven downloads the backend dependencies. The frontend will load before the API is ready, so if you see a connection error at first, wait for the `API` log to show Spring Boot has started and refresh.
+
+---
+
+### Option 3: Manual Setup (two terminals)
+
+Use this if you prefer to run and monitor each service separately. Prerequisites are the same as [Option 2](#option-2-one-command-setup-npm-no-docker).
 
 #### Step 1: Start the Backend
 
@@ -365,7 +417,7 @@ Start the development server:
 npm run dev
 ```
 
-#### Step 4: Open the Application
+#### Step 3: Open the Application
 
 Visit:
 
@@ -374,6 +426,18 @@ http://localhost:5176
 ```
 
 Select a programming language, write or paste your code, and click **Visualize** to see the execution and memory state step by step.
+
+---
+
+### 🩺 Troubleshooting
+
+| Problem | Fix |
+| --- | --- |
+| `concurrently: not found` | Run `npm install` in the project root (not inside `frontend/`). |
+| `vite: not found` / frontend fails to start | Run `npm install --prefix frontend`. |
+| `mvn: command not found` | Install Maven and make sure it's on your `PATH`. |
+| Port `9080` or `5176` already in use | Stop the process using it, or change the port in the backend config / Vite config. |
+| A language shows as unavailable | Install that language's toolchain (see optional dependencies) and check `/api/health`. |
 
 ---
 
@@ -415,7 +479,7 @@ Potential areas for further development:
 
 ## 🤝 Contributing
 
-Contributions, bug reports, and feature suggestions are welcome\!
+Contributions, bug reports, and feature suggestions are welcome!
 
 1. Fork the repository.
 2. Create a new feature branch.
@@ -424,10 +488,7 @@ Contributions, bug reports, and feature suggestions are welcome\!
 5. Submit a pull request.
 
 ---
-<!-- 
+
 ## 📜 License
 
-Add your project's license information here (for example, MIT License) once the license has been selected. 
-
----
--->
+This project is licensed under the terms of the [LICENSE](./LICENSE) file included in this repository.
