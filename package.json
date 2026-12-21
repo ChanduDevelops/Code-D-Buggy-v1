@@ -3,6 +3,6 @@
     "concurrently": "^10.0.7"
   },
   "scripts": {
-    "dev": "concurrently -n \"API,WEB\" -c \"blue,green\" \"cd backend && ./mvnw spring-boot:run\" \"cd frontend && npm run dev\""
+    "dev": "concurrently -n \"API,WEB\" -c \"blue,green\" \"cd backend && mvn spring-boot:run\" \"cd frontend && npm run dev\""
   }
 }

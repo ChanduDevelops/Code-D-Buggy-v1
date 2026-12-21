@@ -1,7 +1,5 @@
-# Full multi-runtime container for Code-D-Buggy Spring Boot Backend
-# Includes: Eclipse Temurin JDK 25 LTS, Maven, Node.js 26 LTS (Lithium), Python 3, GCC/G++ + GDB, Go + Delve, Rust
 FROM node:26-bookworm AS node26
-FROM maven:3.9.9-eclipse-temurin-25
+FROM maven:3.9.11-eclipse-temurin-25-noble
 
 COPY --from=node26 /usr/local/bin/node /usr/local/bin/node
 COPY --from=node26 /usr/local/lib/node_modules /usr/local/lib/node_modules
@@ -22,6 +20,7 @@ WORKDIR /app
 COPY pom.xml ./
 COPY src ./src
 COPY tracers ./tracers
+
 RUN mvn -q -DskipTests package
 
 EXPOSE 9080
